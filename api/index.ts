@@ -1,6 +1,6 @@
 import express from 'express';
 import { getDb, dbEnabled } from '../src/db/index';
-import { citizens, deathServices, inventory, finances, appSettings, userAccounts } from '../src/db/schema';
+import { citizens, deathServices, inventory, finances, appSettings, userAccounts, announcements } from '../src/db/schema';
 import { eq } from 'drizzle-orm';
 
 const app = express();
@@ -168,6 +168,23 @@ app.post('/api/seed', async (req, res) => {
       }
     }
 
+    // Seed Announcements Table
+    if (initialData.announcements && initialData.announcements.length > 0) {
+      await db.delete(announcements);
+      for (const a of initialData.announcements) {
+        await db.insert(announcements).values({
+          id: a.id,
+          title: a.title,
+          content: a.content,
+          date: a.date,
+          category: a.category,
+          authorName: a.authorName,
+          isPin: !!a.isPin,
+          createdAt: a.createdAt || new Date().toISOString().split('T')[0],
+        });
+      }
+    }
+
     return { message: 'Database seeded successfully with initial data' };
   });
 });
@@ -181,6 +198,7 @@ app.get('/api/sync-pull', async (req, res) => {
     const dbFinances = await db.select().from(finances);
     const dbSettings = await db.select().from(appSettings).limit(1);
     const dbAccounts = await db.select().from(userAccounts);
+    const dbAnnouncements = await db.select().from(announcements);
 
     const mappedSettings = dbSettings.length > 0 ? {
       ketuaName: dbSettings[0].ketuaName,
@@ -200,6 +218,7 @@ app.get('/api/sync-pull', async (req, res) => {
       finances: dbFinances,
       settings: mappedSettings,
       userAccounts: dbAccounts,
+      announcements: dbAnnouncements,
     };
   });
 });
@@ -387,6 +406,38 @@ app.delete('/api/accounts/:id', (req, res) => {
     const { id } = req.params;
     await db.delete(userAccounts).where(eq(userAccounts.id, id));
     return { message: 'Account deleted', id };
+  });
+});
+
+// 10. Announcements API Routes
+app.get('/api/announcements', (req, res) => {
+  return executeWithDb(res, async (db) => {
+    const list = await db.select().from(announcements);
+    return { data: list };
+  });
+});
+
+app.post('/api/announcements', (req, res) => {
+  return executeWithDb(res, async (db) => {
+    const { id, title, content, date, category, authorName, isPin, createdAt } = req.body;
+    const existing = await db.select().from(announcements).where(eq(announcements.id, id)).limit(1);
+    const payload = { id, title, content, date, category, authorName, isPin: !!isPin, createdAt };
+
+    if (existing.length > 0) {
+      await db.update(announcements).set(payload).where(eq(announcements.id, id));
+      return { message: 'Announcement updated', id };
+    } else {
+      await db.insert(announcements).values(payload);
+      return { message: 'Announcement inserted', id };
+    }
+  });
+});
+
+app.delete('/api/announcements/:id', (req, res) => {
+  return executeWithDb(res, async (db) => {
+    const { id } = req.params;
+    await db.delete(announcements).where(eq(announcements.id, id));
+    return { message: 'Announcement deleted', id };
   });
 });
 

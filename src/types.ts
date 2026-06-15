@@ -70,3 +70,15 @@ export interface UserAccount {
   createdAt: string;
 }
 
+export interface Announcement {
+  id: string;
+  title: string;
+  content: string;
+  date: string;
+  category: 'Pengumuman' | 'Kegiatan' | 'Iuran' | 'Lainnya';
+  authorName: string;
+  isPin: boolean;
+  createdAt: string;
+}
+
+

@@ -78,3 +78,16 @@ export const userAccounts = pgTable('user_accounts', {
   linkedCitizenId: text('linked_citizen_id'),
   createdAt: text('created_at').notNull(),
 });
+
+// 7. Announcements Table
+export const announcements = pgTable('announcements', {
+  id: text('id').primaryKey(),
+  title: text('title').notNull(),
+  content: text('content').notNull(),
+  date: text('date').notNull(),
+  category: text('category').notNull(), // 'Pengumuman' | 'Kegiatan' | 'Iuran' | 'Lainnya'
+  authorName: text('author_name').notNull(),
+  isPin: boolean('is_pin').default(false).notNull(),
+  createdAt: text('created_at').notNull(),
+});
+

@@ -1,4 +1,4 @@
-import { Citizen, DeathService, InventoryItem, FinancialTransaction, AppSettings, UserAccount } from './types';
+import { Citizen, DeathService, InventoryItem, FinancialTransaction, AppSettings, UserAccount, Announcement } from './types';
 
 // Client-side API sync wrapper
 export async function getCloudStatus(): Promise<{ connected: boolean; hasSettings?: boolean; message?: string; error?: string }> {
@@ -19,6 +19,7 @@ export async function seedDatabase(initialData: {
   finances: FinancialTransaction[];
   settings: AppSettings;
   userAccounts: UserAccount[];
+  announcements: Announcement[];
 }) {
   const res = await fetch('/api/seed', {
     method: 'POST',
@@ -40,6 +41,7 @@ export async function pullCloudData(): Promise<{
   finances: FinancialTransaction[];
   settings: AppSettings | null;
   userAccounts: UserAccount[];
+  announcements: Announcement[];
 } | null> {
   try {
     const res = await fetch('/api/sync-pull');
@@ -162,5 +164,25 @@ export async function deleteCloudAccount(id: string) {
     await fetch(`/api/accounts/${id}`, { method: 'DELETE' });
   } catch (e) {
     console.error('Failed to delete account from cloud:', e);
+  }
+}
+
+export async function saveCloudAnnouncement(ann: Announcement) {
+  try {
+    await fetch('/api/announcements', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(ann),
+    });
+  } catch (e) {
+    console.error('Failed to sync announcement to cloud:', e);
+  }
+}
+
+export async function deleteCloudAnnouncement(id: string) {
+  try {
+    await fetch(`/api/announcements/${id}`, { method: 'DELETE' });
+  } catch (e) {
+    console.error('Failed to delete announcement from cloud:', e);
   }
 }

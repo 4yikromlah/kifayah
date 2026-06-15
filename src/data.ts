@@ -1,4 +1,4 @@
-import { Citizen, DeathService, InventoryItem, FinancialTransaction } from './types';
+import { Citizen, DeathService, InventoryItem, FinancialTransaction, Announcement } from './types';
 
 export const INITIAL_CITIZENS: Citizen[] = [
   {
@@ -192,3 +192,37 @@ export const INITIAL_FINANCES: FinancialTransaction[] = [
     category: 'Shadaqah'
   }
 ];
+
+export const INITIAL_ANNOUNCEMENTS: Announcement[] = [
+  {
+    id: 'ann-1',
+    title: 'Gotong Royong Kebersihan Wilayah RT 03/RW 04',
+    content: 'Dihimbau kepada seluruh warga RT 03/RW 04 se-Kecamatan Sejahtera untuk menghadiri kegiatan gotong royong kerja bakti membersihkan lingkungan sekitar dan mengecek drainase menyambut musim hujan. Mohon membawa peralatan masing-masing.',
+    date: '2026-06-14',
+    category: 'Kegiatan',
+    authorName: 'H. Ahmad Sodik, M.Ag',
+    isPin: true,
+    createdAt: '2026-06-14T08:00:00Z'
+  },
+  {
+    id: 'ann-2',
+    title: 'Penyesuaian Tarif Iuran Bulanan Paguyuban',
+    content: 'Berdasarkan keputusan rapat koordinasi pengurus Paguyuban Rukun Kifayah, iuran bulanan warga dimulai bulan depan disesuaikan menjadi Rp 50.000 per bulan untuk pemeliharaan fasilitas mobil ambulans jenazah dan kelengkapan peralatan makam.',
+    date: '2026-06-10',
+    category: 'Iuran',
+    authorName: 'Ahmad Fauzi',
+    isPin: false,
+    createdAt: '2026-06-10T11:30:00Z'
+  },
+  {
+    id: 'ann-3',
+    title: 'Laporan Donasi / Shadaqah Masuk Juni 2026',
+    content: 'Kami ucapkan ribuan terima kasih atas shadaqah hamba Allah sebesar Rp 1.200.000 dan sumbangan donatur Rp 1.500.000 yang disalurkan melalui Kas Utama Kifayah Masjid. Semoga menjadi amal jariyah yang berlipat ganda.',
+    date: '2026-06-12',
+    category: 'Pengumuman',
+    authorName: 'Wawan Hermawan',
+    isPin: false,
+    createdAt: '2026-06-12T15:20:00Z'
+  }
+];
+

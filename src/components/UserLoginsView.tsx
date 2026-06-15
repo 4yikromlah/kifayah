@@ -406,19 +406,6 @@ export const UserLoginsView: React.FC<UserLoginsViewProps> = ({
         
         {/* Sub-header Filter bar */}
         <div className="p-4 bg-slate-50/60 border-b border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="relative w-full sm:w-72">
-            <span className="absolute left-3 top-2.5 text-slate-400">
-              <Search className="w-4 h-4" />
-            </span>
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 text-xs rounded-lg border border-slate-205 focus:outline-none focus:ring-2 focus:ring-teal-500/20 bg-white placeholder-slate-400"
-              placeholder="Cari akun, username, atau warga..."
-            />
-          </div>
-          
           <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
             Total Terdaftar: <span className="text-slate-900 font-mono font-extrabold">{userAccounts.length} Akun</span>
           </div>

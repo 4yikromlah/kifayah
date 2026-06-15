@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
-import { Citizen, DeathService, InventoryItem, FinancialTransaction, AppSettings, UserAccount } from './types';
+import { Citizen, DeathService, InventoryItem, FinancialTransaction, AppSettings, UserAccount, Announcement } from './types';
 import { 
   INITIAL_CITIZENS, 
   INITIAL_DEATH_SERVICES, 
   INITIAL_INVENTORY, 
-  INITIAL_FINANCES 
+  INITIAL_FINANCES,
+  INITIAL_ANNOUNCEMENTS
 } from './data';
 import { formatIndonesianDate } from './utils';
 import {
@@ -21,7 +22,9 @@ import {
   deleteCloudFinance,
   saveCloudSettings,
   saveCloudAccount,
-  deleteCloudAccount
+  deleteCloudAccount,
+  saveCloudAnnouncement,
+  deleteCloudAnnouncement
 } from './syncClient';
 
 // Import Views
@@ -35,6 +38,7 @@ import { SettingsView } from './components/SettingsView';
 import { UserLoginsView } from './components/UserLoginsView';
 import { LoginView } from './components/LoginView';
 import { MyProfileView } from './components/MyProfileView';
+import { AnnouncementsView } from './components/AnnouncementsView';
 
 // Lucide Icons for Navigation
 import { 
@@ -53,7 +57,8 @@ import {
   User,
   Lock,
   LogOut,
-  UserCheck
+  UserCheck,
+  Megaphone
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
@@ -96,13 +101,14 @@ export default function App() {
 
   const navItems = [
     { name: 'Dashboard', icon: LayoutDashboard, roles: ['admin', 'warga'] },
+    { name: 'Informasi', icon: Megaphone, label: 'Informasi', roles: ['admin', 'warga'] },
     { name: 'Histori Saya', icon: UserCheck, roles: ['warga'], forceWargaLinked: true },
     { name: 'Data Warga', icon: Users, roles: ['admin'] },
     { name: 'Layanan Kematian', icon: HeartHandshake, roles: ['admin', 'warga'] },
     { name: 'Inventaris', icon: Package, roles: ['admin', 'warga'] },
     { name: 'Keuangan', icon: Wallet, roles: ['admin', 'warga'] },
-    { name: 'Laporan', icon: FileText, label: 'Laporan PDF / Cetak', roles: ['admin', 'warga'] },
-    { name: 'Akses Login', icon: Lock, label: 'Kredensial Login (CRUD)', roles: ['admin'] },
+    { name: 'Laporan', icon: FileText, label: 'Laporan', roles: ['admin', 'warga'] },
+    { name: 'Akses Login', icon: Lock, label: 'Kredensial Login', roles: ['admin'] },
     { name: 'Pengaturan', icon: Settings, roles: ['admin'] },
   ];
 
@@ -125,6 +131,7 @@ export default function App() {
   const [deathServices, setDeathServices] = useState<DeathService[]>([]);
   const [inventory, setInventory] = useState<InventoryItem[]>([]);
   const [finances, setFinances] = useState<FinancialTransaction[]>([]);
+  const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [settings, setSettings] = useState<AppSettings>({
     ketuaName: 'H. Ahmad Sodik, M.Ag',
     sekretarisName: 'Ahmad Fauzi',
@@ -218,6 +225,14 @@ export default function App() {
       localStorage.setItem('kifayah_finances', JSON.stringify(INITIAL_FINANCES));
     }
 
+    const cachedAnnouncements = localStorage.getItem('kifayah_announcements');
+    if (cachedAnnouncements) {
+      setAnnouncements(JSON.parse(cachedAnnouncements));
+    } else {
+      setAnnouncements(INITIAL_ANNOUNCEMENTS);
+      localStorage.setItem('kifayah_announcements', JSON.stringify(INITIAL_ANNOUNCEMENTS));
+    }
+
     if (cachedSettings) {
       setSettings(JSON.parse(cachedSettings));
     }
@@ -275,6 +290,10 @@ export default function App() {
               setUserAccounts(cloudData.userAccounts);
               localStorage.setItem('kifayah_user_accounts', JSON.stringify(cloudData.userAccounts));
             }
+            if (cloudData.announcements && cloudData.announcements.length > 0) {
+              setAnnouncements(cloudData.announcements);
+              localStorage.setItem('kifayah_announcements', JSON.stringify(cloudData.announcements));
+            }
           }
         }
       } catch (e) {
@@ -313,6 +332,39 @@ export default function App() {
     localStorage.setItem('kifayah_finances', JSON.stringify(data));
   };
 
+  const syncAnnouncements = (data: Announcement[]) => {
+    setAnnouncements(data);
+    localStorage.setItem('kifayah_announcements', JSON.stringify(data));
+  };
+
+  const handleAddAnnouncement = (newAnn: Omit<Announcement, 'id'>) => {
+    const ann: Announcement = {
+      ...newAnn,
+      id: `ann-${Date.now()}`,
+    };
+    const updated = [ann, ...announcements];
+    syncAnnouncements(updated);
+    if (isCloudMode) {
+      saveCloudAnnouncement(ann);
+    }
+  };
+
+  const handleUpdateAnnouncement = (updatedAnn: Announcement) => {
+    const updated = announcements.map(a => a.id === updatedAnn.id ? updatedAnn : a);
+    syncAnnouncements(updated);
+    if (isCloudMode) {
+      saveCloudAnnouncement(updatedAnn);
+    }
+  };
+
+  const handleDeleteAnnouncement = (id: string) => {
+    const updated = announcements.filter(a => a.id !== id);
+    syncAnnouncements(updated);
+    if (isCloudMode) {
+      deleteCloudAnnouncement(id);
+    }
+  };
+
   const syncSettings = (data: AppSettings) => {
     setSettings(data);
     localStorage.setItem('kifayah_settings', JSON.stringify(data));
@@ -345,6 +397,7 @@ export default function App() {
         finances,
         settings,
         userAccounts,
+        announcements,
       };
       await seedDatabase(dataToSeed);
       setIsCloudMode(true);
@@ -687,7 +740,7 @@ export default function App() {
 
               <div className="p-6 flex items-center gap-3 border-b border-teal-850/50">
                 <div className="w-8 h-8 bg-teal-500 rounded-lg flex items-center justify-center text-white font-extrabold shadow-md shadow-teal-500/10">K</div>
-                <h1 className="text-white font-extrabold text-lg tracking-tight">Kifayah Social</h1>
+                <h1 className="text-white font-extrabold text-lg tracking-tight">KIFAYAH app</h1>
               </div>
               
               <nav className="flex-1 px-4 py-6 space-y-1 overflow-y-auto">
@@ -770,7 +823,7 @@ export default function App() {
       <aside id="desktop-sidebar" className="hidden lg:flex w-64 bg-teal-900 flex-col shrink-0">
         <div className="p-6 flex items-center gap-3">
           <div className="w-8 h-8 bg-teal-500 rounded-lg flex items-center justify-center text-white font-extrabold shadow-md shadow-teal-500/10">K</div>
-          <h1 className="text-white font-extrabold text-lg tracking-tight">Kifayah Social</h1>
+          <h1 className="text-white font-extrabold text-lg tracking-tight">KIFAYAH app</h1>
         </div>
         
         {/* Navigation list */}
@@ -940,6 +993,7 @@ export default function App() {
                 onNavigate={handleNavigateDirect}
                 currentCitizen={currentUser ? citizens.find(c => c.id === currentUser.linkedCitizenId) : undefined}
                 settings={settings}
+                announcements={announcements}
               />
             )}
 
@@ -968,6 +1022,18 @@ export default function App() {
                 onUpdateServiceStatus={handleUpdateServiceStatus}
                 onDeleteService={handleDeleteDeathService}
                 userRole={userRole}
+              />
+            )}
+
+            {activeTab === 'Informasi' && (
+              <AnnouncementsView
+                key="announcements"
+                announcements={announcements}
+                onAddAnnouncement={handleAddAnnouncement}
+                onUpdateAnnouncement={handleUpdateAnnouncement}
+                onDeleteAnnouncement={handleDeleteAnnouncement}
+                userRole={userRole}
+                currentUserName={currentUser?.name || (userRole === 'admin' ? 'Administrator' : 'Warga')}
               />
             )}
 
