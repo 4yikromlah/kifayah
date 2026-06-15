@@ -676,9 +676,9 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
         <div className="border-b-4 border-double border-slate-900 pb-5 text-center relative">
           <div className="inline-block p-1 bg-slate-100 rounded border border-slate-300 absolute left-0 top-0 hidden sm:block h-12 w-12 text-center text-xs font-black pt-3">KIF</div>
           
-          <h2 className="text-xl font-black uppercase text-slate-950 tracking-wider">PAGUYUBAN RUKUN KEMATIAN KIFAYAH SOCIAL</h2>
-          <p className="text-xs font-bold text-slate-600 mt-1 uppercase tracking-wide">RUKUN TETANGGA (RT) / RUKUN WARGA (RW) SE-KECAMATAN SEJAHTERA</p>
-          <p className="text-[10px] text-slate-500 mt-1 italic">Sekretariat: Jl. Kebajikan No. 12, Kel. Mulya, Kec. Sejahtera, Kota Madani. Telp: (021) 8876-23</p>
+          <h2 className="text-xl font-black uppercase text-slate-950 tracking-wider">PAGUYUBAN RUKUN KIFAYAH</h2>
+          <p className="text-xs font-bold text-slate-600 mt-1 uppercase tracking-wide">RUKUN WARGA (RW) 001 Kelurahan Nangkaan</p>
+          <p className="text-[10px] text-slate-500 mt-1 italic">Sekretariat: Jl. BRIGPOL. Sudarlan Kel. Nangkaan Kec. Bondowoso Kab. Bondowoso</p>
         </div>
 
         {/* Description Header */}
